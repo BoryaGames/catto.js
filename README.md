@@ -124,6 +124,7 @@ That's enough to create a web server, but you can add options (but they're all o
 ```javascript
 var server = new cattojs.Server({
   "domain": "example.com", // your domain
+  "host": "0.0.0.0", // host, defaults to 0.0.0.0 for all IPv4 interfaces
   "port": 1234, // port, defaults to auto-detect (which works with Pterodactyl too!)
   "ssl": false, // if you want catto.js to host HTTPS, set this to true
   "cert": "mycert.pem", // if you set ssl to true, make sure to give a path to the SSL certificate
@@ -182,6 +183,9 @@ server.static("assets", "/assets");
 
 // FA stands for fast answer
 server.get("/ping", cattojs.Server.fa("Pong!"));
+
+// Stop the server, emits stopping event
+server.stop();
 ```
 
 ### Requests
@@ -280,21 +284,20 @@ bot.slashCommand({
   "description": "A command just for testing.", // description, required
   "dm": false, // can this command be in direct messages, optional
   "user": false, // can this command be executed anywhere as user-installed bot, optional
-  "servers": ["916772281747931198"], // servers where this command will be, defaults to null (all servers)
-  "options": [{ // arguments to the slash command
-    "type": "string", // argument type (string, integer, bool, user, channel, role, file, number, mentionable), required
-    "name": "cat", // argument name, required
-    "description": "Type of a cat", // argument description, required
-    "required": true, // if the argument is required
-    "min": 2, // minimum length for a string or a minimum value for integer/number
-    "max": 15, // maximum length for a string or a maximum value for integer/number
-    "choices": [{ // if specified, user will be required to choose one of the choices (works with string, integer, number)
-      "name": "Siamese Cat",
-      "value": "1304"
-    }],
-    //"types": [0] // types user can choose (for channel)
-  }]
-}, async ({ interaction }) => { // handler
+  "servers": ["916772281747931198"] // servers where this command will be, defaults to null (all servers)
+}, [{ // arguments to the slash command
+  "type": "string", // argument type (string, integer, bool, user, channel, role, file, number, mentionable), required
+  "name": "cat", // argument name, required
+  "description": "Type of a cat", // argument description, required
+  "required": true, // if the argument is required
+  "min": 2, // minimum length for a string or a minimum value for integer/number
+  "max": 15, // maximum length for a string or a maximum value for integer/number
+  "choices": [{ // if specified, user will be required to choose one of the choices (works with string, integer, number)
+    "name": "Siamese Cat",
+    "value": "1304"
+  }],
+  //"types": [0] // types user can choose (for channel)
+}], async ({ interaction }) => { // handler
   interaction.reply({
     "content": "Meow!"
   });

@@ -24,6 +24,7 @@ class Server extends EventEmitter {
     super();
     this.options = Object.assign({
       "domain": null,
+      "host": "0.0.0.0",
       "port": (process.env.PORT || process.env.SERVER_PORT || 80),
       "ssl": !1,
       "sslProxy": !1,
@@ -87,8 +88,14 @@ class Server extends EventEmitter {
     }
   }
   run() {
-    this.server.listen(this.options.port, () => {
+    this.server.listen(this.options.port, this.options.host, () => {
       this.emit("running");
+    });
+    return this;
+  }
+  stop() {
+    this.server.close(() => {
+      this.emit("stopped");
     });
     return this;
   }
